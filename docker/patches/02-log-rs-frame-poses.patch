@@ -1,0 +1,19 @@
+--- a/lsd_slam_core/src/SlamSystemForRollingShutter.cpp	2026-12-08 23:18:18.211080650 +0100
++++ b/lsd_slam_core/src/SlamSystemForRollingShutter.cpp	2026-12-08 23:18:18.227080784 +0100
+@@ -1828,6 +1828,16 @@
+             
+             // Add numToPop front frames into outputWrapper
+             outputWrapper->publishTrackedFrame(trackingNewFrameList_[i].get());
++            // [OSRR replication] log the pose of each frame leaving the window
++            {
++                Eigen::Matrix<double,4,4> Mp =
++                    trackingNewFrameList_[i].get()->pose->getCamToWorld().matrix();
++                printf("[OSRR] POSE %d", trackingNewFrameList_[i].get()->id());
++                for (int jr = 0; jr < 3; jr++)
++                    for (int jc = 0; jc < 4; jc++)
++                        printf(" %.9f", Mp(jr, jc));
++                printf("\n");
++            }
+         
+         }
+                 

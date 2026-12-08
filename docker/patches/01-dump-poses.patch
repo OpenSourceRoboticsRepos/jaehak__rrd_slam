@@ -1,0 +1,76 @@
+--- a/lsd_slam_core/src/main_on_images_rollingshutter_BN3.cpp	2026-12-08 22:42:28.998366266 +0100
++++ b/lsd_slam_core/src/main_on_images_rollingshutter_BN3.cpp	2026-12-08 23:09:52.295947385 +0100
+@@ -31,6 +31,7 @@
+ 
+ #include <boost/thread.hpp>
+ #include "util/settings.h"
++#include "DataStructures/FramePoseStruct.h" // [OSRR replication]
+ #include "util/globalFuncs.h"
+ #include "SlamSystemForRollingShutter.h"
+ 
+@@ -1333,6 +1334,27 @@
+ 
+     } // end of for
+ 
++
++    // [OSRR replication] dump all tracked frame poses (camToWorld, Sim3 4x4)
++    // before finalize(): finalize() never returns in our headless runs
++    {
++        const char* posesOut = getenv("RRD_POSES_OUT");
++        FILE* fpo = fopen(posesOut ? posesOut : "poses_est.txt", "w");
++        std::vector<lsd_slam::FramePoseStruct*> allP = systemRS->getAllPoses();
++        for (size_t ip = 0; ip < allP.size(); ip++)
++        {
++            Eigen::Matrix<double,4,4> Mp = allP[ip]->getCamToWorld().matrix();
++            fprintf(fpo, "%d", allP[ip]->frameID);
++            for (int jr = 0; jr < 3; jr++)
++                for (int jc = 0; jc < 4; jc++)
++                    fprintf(fpo, " %.9f", Mp(jr, jc));
++            fprintf(fpo, "\n");
++        }
++        fclose(fpo);
++        printf("[OSRR] wrote %d frame poses\n", (int)allP.size());
++        fflush(stdout);
++    }
++
+     systemRS->finalize();
+     delete systemRS;
+     
+--- a/lsd_slam_core/src/main_on_images_gt.cpp	2026-12-08 22:42:28.998366266 +0100
++++ b/lsd_slam_core/src/main_on_images_gt.cpp	2026-12-08 23:09:52.296947393 +0100
+@@ -36,6 +36,7 @@
+ 
+ #include <boost/thread.hpp>
+ #include "util/settings.h"
++#include "DataStructures/FramePoseStruct.h" // [OSRR replication]
+ #include "util/globalFuncs.h"
+ #include "SlamSystem.h"
+ 
+@@ -508,6 +509,27 @@
+     }
+ 
+ 
++
++    // [OSRR replication] dump all tracked frame poses (camToWorld, Sim3 4x4)
++    // before finalize(): finalize() never returns in our headless runs
++    {
++        const char* posesOut = getenv("RRD_POSES_OUT");
++        FILE* fpo = fopen(posesOut ? posesOut : "poses_est.txt", "w");
++        std::vector<lsd_slam::FramePoseStruct*> allP = system->getAllPoses();
++        for (size_t ip = 0; ip < allP.size(); ip++)
++        {
++            Eigen::Matrix<double,4,4> Mp = allP[ip]->getCamToWorld().matrix();
++            fprintf(fpo, "%d", allP[ip]->frameID);
++            for (int jr = 0; jr < 3; jr++)
++                for (int jc = 0; jc < 4; jc++)
++                    fprintf(fpo, " %.9f", Mp(jr, jc));
++            fprintf(fpo, "\n");
++        }
++        fclose(fpo);
++        printf("[OSRR] wrote %d frame poses\n", (int)allP.size());
++        fflush(stdout);
++    }
++
+ 	system->finalize();
+ 
+ 
